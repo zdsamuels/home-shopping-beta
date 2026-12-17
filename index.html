@@ -1,0 +1,1284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#244c3d">
+
+    <title>Home Shopping Beta</title>
+
+    <script src="appearance.js"></script>
+    <link rel="stylesheet" href="styles.css">
+
+    <link rel="manifest" href="manifest.json">
+
+    <meta name="apple-mobile-web-app-capable"
+          content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="default">
+
+</head>
+
+<body>
+
+    <!-- APP HEADER -->
+
+    <header class="app-header">
+
+        <div class="app-brand">
+            <span class="app-brand-icon"><svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>
+            <h1>Home Shopping <small class="beta-label">Beta</small></h1>
+        </div>
+
+        <span id="connection-status"
+              role="status"
+              aria-live="polite">
+            Checking connection...
+        </span>
+        <button type="button" class="header-settings" data-screen="settings" aria-label="Settings"><svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3-1-1 3 2 2v4l-2 2 1 3 3-1 3 1 1 3h4l1-3 3-1 3 1 1-3-2-2v-4l2-2-1-3-3 1-3-1-1-3z"/></svg></button>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main id="app-content">
+<section class="card" id="kitchen-banner" hidden aria-label="Cooking in progress"><strong id="kitchen-banner-title"></strong><div id="kitchen-banner-timers"></div><p id="kitchen-banner-next" class="muted"></p><button type="button" class="primary-button" id="kitchen-global-resume">Return to Cooking</button></section>
+
+
+        <!-- HOME SCREEN -->
+
+        <section id="home-screen" class="screen">
+
+            <h2 id="welcome-message">Welcome!</h2>
+
+            <p id="current-date"></p>
+
+            <section class="card">
+
+                <h3>Use It Up</h3>
+                <button type="button" class="secondary-button" data-action="add-leftover">+ Add Leftovers</button>
+
+                <div id="freshness-suggestions">
+                    <p>No food freshness data yet.</p>
+                </div>
+
+            </section>
+
+            <div class="dashboard-grid">
+
+                <button class="dashboard-card"
+                        data-screen="shopping">
+                    <span class="dashboard-icon"><svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.5 12h12l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg></span>
+                    <strong>Shopping List</strong>
+                    <span>See what you need</span>
+
+                </button>
+
+                <button class="dashboard-card"
+                        data-screen="inventory">
+                    <span class="dashboard-icon"><svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M9 6V3h6v3m-5 8h4"/></svg></span>
+                    <strong>My Inventory</strong>
+                    <span>See what you have</span>
+
+                </button>
+
+                <button class="dashboard-card"
+                        data-screen="recipes">
+                    <span class="dashboard-icon"><svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h14a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V3zm0 14h16M8 7h8M8 11h6"/></svg></span>
+                    <strong>My Recipes</strong>
+                    <span>Find something to make</span>
+
+                </button>
+
+                <button class="dashboard-card"
+                        data-screen="items">
+                    <span class="dashboard-icon"><svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".5"/><circle cx="4" cy="12" r=".5"/><circle cx="4" cy="18" r=".5"/></svg></span>
+                    <strong>All Items</strong>
+                    <span>Manage items and aisles</span>
+
+                </button>
+
+            </div>
+
+            <button class="primary-button"
+                    data-screen="add">
+
+                + Quick Add
+
+            </button>
+
+            <section class="card">
+
+                <h3>My Store</h3>
+
+                <p id="home-store-name">
+                    My Store
+                </p>
+
+                <p id="home-store-location"></p>
+
+            </section>
+
+            <button class="secondary-button"
+                    data-screen="settings">
+
+                Settings
+
+            </button>
+
+        </section>
+
+
+        <!-- LEFTOVERS -->
+        <section id="leftover-screen" class="screen" hidden>
+            <h2 id="leftover-editor-title">Add Leftovers</h2>
+            <form id="leftover-form">
+                <label for="leftover-name">Food or meal</label>
+                <input id="leftover-name" type="text" maxlength="200" required placeholder="e.g. Pasta Night">
+                <div class="leftover-fields">
+                    <label>Amount<input id="leftover-quantity" type="number" min="0.01" step="any" required value="1" inputmode="decimal"></label>
+                    <label>Unit<input id="leftover-unit" type="text" maxlength="60" required value="container"></label>
+                </div>
+                <label for="leftover-storage">Stored in</label>
+                <input id="leftover-storage" type="text" list="leftover-storage-options" maxlength="100" required value="Refrigerator">
+                <datalist id="leftover-storage-options"><option value="Refrigerator"></option><option value="Freezer"></option></datalist>
+                <label for="leftover-received">Prepared or received on</label>
+                <input id="leftover-received" type="date" required>
+                <label for="leftover-use-by">Use by (optional)</label>
+                <input id="leftover-use-by" type="date">
+                <button type="button" class="secondary-button" id="leftover-guide">Set 3-day fridge review reminder</button>
+                <p class="muted">For a cooked meal when you know the actual preparation date and it has been promptly chilled and kept at 40°F (4°C) or below. <a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts" target="_blank" rel="noopener noreferrer">Storage chart</a> · <a href="https://ask.fsis.usda.gov/article/How-do-I-handle-leftovers-safely" target="_blank" rel="noopener noreferrer">Leftover guidance</a></p>
+                <p class="muted">Enter your own use-by date if known. A date is a reminder, not a food safety guarantee.</p>
+                <button type="submit" class="primary-button" id="leftover-save">Save Leftovers</button>
+                <button type="button" class="secondary-button" id="leftover-cancel">Cancel</button>
+                <p id="leftover-message" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <!-- SHOPPING SCREEN -->
+
+        <section id="shopping-screen"
+                 class="screen"
+                 hidden>
+
+            <h2>Shopping List</h2>
+            <button type="button" class="secondary-button barcode-open" data-open-barcode>Scan barcode</button>
+
+            <p id="shopping-store-name">
+                My Store
+            </p>
+
+            <button class="primary-button"
+                    data-screen="add">
+
+                + Add Item
+
+            </button>
+
+            <button type="button" class="secondary-button" id="shopping-share-open" disabled>Share items</button>
+
+            <div id="shopping-bag-summary" hidden>
+                <p id="shopping-bag-estimate" class="bag-estimate" role="status"></p>
+                <details id="shopping-bag-options" class="compact-section">
+                    <summary>Bag estimate settings</summary>
+                    <label for="shopping-bag-capacity">Reusable bag size</label>
+                    <select id="shopping-bag-capacity">
+                        <option value="5">Small (about 5 regular items)</option>
+                        <option value="8">Standard (about 8 regular items)</option>
+                        <option value="12">Large (about 12 regular items)</option>
+                    </select>
+                    <p class="muted" id="shopping-bag-explanation"></p>
+                    <p class="muted">Change an item's size in Add / Edit Item. Use “Carry separately” for bulky purchases.</p>
+                </details>
+            </div>
+
+            <label for="shopping-sort">Group shopping list by</label>
+            <select id="shopping-sort">
+                <option value="aisle">Store aisle</option>
+                <option value="category">Category</option>
+            </select>
+
+            <div id="shopping-list">
+
+                <p>Your shopping list is empty.</p>
+
+            </div>
+
+        </section>
+
+
+        <section id="shopping-share-screen" class="screen" hidden>
+            <h2>Share shopping items</h2>
+            <p class="muted">Choose what someone should pick up. Your shopping list stays unchanged.</p>
+            <div class="card">
+                <div id="shopping-share-items"></div>
+                <p class="muted" id="shopping-share-count" aria-live="polite"></p>
+                <label class="share-aisle-option"><input type="checkbox" id="shopping-share-aisles"> <span id="shopping-share-store">Include aisles for this store</span></label>
+                <label for="shopping-share-preview">Message preview</label>
+                <textarea id="shopping-share-preview" rows="5" readonly placeholder="Select items to preview the message"></textarea>
+                <div class="share-shopping-actions">
+                    <button type="button" class="primary-button" id="shopping-share-send" hidden disabled>Share</button>
+                    <button type="button" class="secondary-button" id="shopping-share-copy" disabled>Copy text</button>
+                </div>
+                <p id="shopping-share-message" role="status" aria-live="polite"></p>
+            </div>
+            <button type="button" class="secondary-button" data-screen="shopping">Back to shopping</button>
+        </section>
+
+        <section id="checkout-screen" class="screen" hidden>
+            <h2>Review purchases</h2>
+            <p id="checkout-summary" class="muted"></p>
+            <form id="checkout-form">
+                <div id="checkout-items"></div>
+                <p class="muted">Unchecked items stay on your shopping list. Tracked purchases are marked Good; counts only change if you enter a new amount.</p>
+                <p id="checkout-message" role="status" aria-live="polite"></p>
+                <button type="submit" class="primary-button" id="checkout-save">Confirm purchases</button>
+                <button type="button" class="secondary-button" id="checkout-cancel">Back to shopping</button>
+            </form>
+        </section>
+
+        <!-- BARCODE SCANNER -->
+        <section id="barcode-screen" class="screen" hidden>
+            <h2>Scan Barcode</h2>
+            <button type="button" class="primary-button" id="barcode-camera-start">Start camera</button>
+            <div id="barcode-camera-area" hidden>
+                <div class="barcode-camera-header">
+                    <h2>Scan barcode</h2>
+                    <button type="button" class="secondary-button" id="barcode-camera-stop">Close</button>
+                </div>
+                <div id="barcode-viewfinder" class="barcode-camera-preview">
+                    <video id="barcode-video" playsinline muted autoplay></video>
+                    <div class="barcode-guide" aria-hidden="true"></div>
+                    <p id="barcode-live-message" role="status" class="barcode-live-message">Hold the barcode inside the frame.</p>
+                </div>
+                <div class="barcode-camera-controls">
+                    <div class="barcode-zoom-row">
+                        <label for="barcode-zoom">Zoom <span id="barcode-zoom-value">1×</span></label>
+                        <input id="barcode-zoom" type="range" min="1" max="3" step="0.1" value="1">
+                    </div>
+                    <div id="barcode-camera-switch-row" hidden>
+                        <label for="barcode-camera-switch">Camera</label>
+                        <select id="barcode-camera-switch"></select>
+                    </div>
+                    <div class="barcode-camera-actions">
+                        <button type="button" class="secondary-button" id="barcode-focus" hidden>Refocus</button>
+                        <button type="button" class="secondary-button" id="barcode-camera-manual">Enter digits</button>
+                    </div>
+                    <p id="barcode-camera-hint" class="muted">Hold the package back until sharp, then zoom if needed.</p>
+                </div>
+            </div>
+            <p id="barcode-message" role="status" aria-live="polite" class="muted"></p>
+            <div id="barcode-result" class="card" hidden></div>
+            <details id="barcode-manual-panel" class="compact-section">
+                <summary>Enter barcode manually</summary>
+            <form id="barcode-lookup-form">
+                <label for="barcode-number">Barcode digits</label>
+                <input id="barcode-number" type="text" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="All digits, including leading zeros" required>
+                <details class="compact-section"><summary>Barcode format</summary>
+                    <label for="barcode-format">Format (UPC-E is the compressed 8-digit UPC)</label>
+                    <select id="barcode-format">
+                        <option value="auto">Auto — UPC-A, EAN-8, EAN-13, GTIN-14</option>
+                        <option value="upc_e">UPC-E (8 digits)</option>
+                    </select>
+                </details>
+                <button type="submit" class="secondary-button">Find item</button>
+            </form>
+            </details>
+            <p class="muted barcode-privacy">Camera scans stay on this device. Unlinked codes are checked online with the Open Food Facts family of product catalogs when connected.</p>
+            <button type="button" class="secondary-button" id="barcode-back">Back</button>
+        </section>
+
+        <!-- INVENTORY SCREEN -->
+
+        <section id="inventory-screen"
+                 class="screen"
+                 hidden>
+
+            <h2>My Inventory</h2>
+            <button type="button" class="secondary-button barcode-open" data-open-barcode>Scan barcode</button>
+
+            <label for="inventory-search">
+                Find an item
+            </label>
+
+            <input type="search"
+                   id="inventory-search"
+                   placeholder="Search inventory...">
+
+
+<!-- INVENTORY FILTERS -->
+
+<div class="inventory-filters">
+
+    <label for="inventory-category-filter">Category</label>
+    <select id="inventory-category-filter"><option value="all">All categories</option></select>
+
+    <label for="inventory-meal-filter">Meal type</label><select id="inventory-meal-filter"><option value="all">All meals</option><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snacks">Snacks</option><option value="Desserts">Desserts</option><option value="untagged">Untagged</option></select>
+    <label for="inventory-location-filter">
+        Storage location
+    </label>
+
+    <select id="inventory-location-filter">
+        <option value="all">All locations</option>
+    </select>
+
+    <label for="inventory-status-filter">
+        Inventory status
+    </label>
+
+    <select id="inventory-status-filter">
+        <option value="all">All statuses</option>
+        <option value="good">Good</option>
+        <option value="low">Low</option>
+        <option value="out">Out</option>
+        <option value="unknown">Unknown</option>
+    </select>
+
+    <label for="inventory-sort">
+        Sort by
+    </label>
+
+    <select id="inventory-sort">
+        <option value="name">Alphabetical</option>
+        <option value="category">Category</option>
+        <option value="location">Storage location</option>
+        <option value="status">Restocking priority</option>
+        <option value="freshness">Freshness priority</option>
+    </select>
+
+    <button type="button"
+            class="secondary-button"
+            id="clear-inventory-filters">
+        Clear Filters
+    </button>
+
+    <p id="inventory-result-count"
+       class="muted"
+       aria-live="polite"></p>
+
+</div>
+
+<div id="inventory-list"></div>
+
+        </section>
+
+
+        <!-- RECIPES SCREEN -->
+
+        <section id="recipes-screen"
+                 class="screen"
+                 hidden>
+
+            <h2>My Recipes</h2>
+<button type="button" class="secondary-button" id="kitchen-resume">Cooking Mode / Resume</button>
+            <button type="button" class="primary-button" data-action="new-recipe">+ New Recipe</button>
+
+            <button type="button" class="secondary-button" id="recipe-import-open">Import Recipe</button>
+            <label for="recipe-search" class="muted">Find a recipe</label>
+            <input type="search" id="recipe-search" placeholder="Search recipes...">
+            <div class="recipe-meal-filters"><label for="recipe-meal-filter">Meal type</label><select id="recipe-meal-filter"><option value="all">All meals</option><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snacks">Snacks</option><option value="Desserts">Desserts</option><option value="untagged">Untagged</option></select><label class="kitchen-check"><input type="checkbox" id="recipe-ready-filter"> Ready to make (checked stock and equipment)</label><p id="recipe-ready-note" class="muted" hidden>Based on recorded statuses; verify ingredient quantities and any equipment choices.</p></div><div id="recipe-list">
+
+                <p>No saved recipes yet.</p>
+
+            </div>
+
+        </section>
+
+
+        <section id="recipe-share-screen" class="screen" hidden>
+            <h2>Share recipe</h2>
+            <p class="muted">Review the recipe below before sharing. Inventory status, amounts on hand, aisle and storage locations, and private recipe notes are excluded.</p>
+            <div class="recipe-share-actions">
+                <button type="button" class="primary-button" id="recipe-share-native" hidden>Share…</button>
+                <button type="button" class="secondary-button" id="recipe-share-copy">Copy recipe</button>
+                <button type="button" class="secondary-button" id="recipe-share-print">Print / Save PDF</button>
+            </div>
+            <p id="recipe-share-message" class="muted" role="status" aria-live="polite"></p>
+            <article id="recipe-share-preview" class="recipe-share-document" aria-label="Recipe preview"></article>
+            <details class="compact-section" id="recipe-share-text-options">
+                <summary>Plain text &amp; download</summary>
+                <label for="recipe-share-text">Recipe text</label>
+                <textarea id="recipe-share-text" rows="8" readonly></textarea>
+                <button type="button" class="secondary-button" id="recipe-share-download">Download text file</button>
+            </details>
+            <button type="button" class="secondary-button" data-screen="recipes">Back to Recipes</button>
+        </section>
+
+        <!-- ITEM DATABASE SCREEN -->
+
+        <section id="items-screen"
+                 class="screen"
+                 hidden>
+
+            <h2>All Items</h2>
+            <button type="button" class="secondary-button barcode-open" data-open-barcode>Scan barcode</button>
+
+            <label for="item-search">
+                Find an item
+            </label>
+
+            <input type="search"
+                   id="item-search"
+                   placeholder="Search items...">
+
+            <div class="category-directory-filters">
+                <div><label for="items-category-filter">Category</label><select id="items-category-filter"><option value="all">All categories</option></select></div>
+                <div><label for="items-sort">Sort by</label><select id="items-sort"><option value="name">Alphabetical</option><option value="category">Category</option></select></div>
+            </div>
+            <div id="item-list"></div>
+
+        </section>
+
+
+<section id="item-recipe-screen" class="screen" hidden>
+<h2>Add to Recipe</h2><p id="item-recipe-name"></p>
+<form id="item-recipe-form">
+<label for="item-recipe-choice">Choose a recipe</label><select id="item-recipe-choice" required></select>
+<div id="item-recipe-placement" hidden><label for="item-recipe-group">Add as</label><select id="item-recipe-group"></select></div>
+<button type="submit" class="primary-button">Continue</button>
+<button type="button" class="secondary-button" id="item-recipe-cancel">Cancel</button>
+</form></section>
+<!-- PASTE RECIPE IMPORT -->
+<section id="import-recipe-screen" class="screen" hidden>
+  <h2>Import Recipe</h2>
+  <p class="muted">Paste the original recipe. Nothing is saved until you review and confirm.</p>
+  <form id="recipe-import-paste">
+    <details class="compact-section" id="import-whole-panel">
+      <summary>Paste the whole recipe</summary>
+      <label for="import-whole-text">Recipe text</label>
+      <textarea id="import-whole-text" rows="8" maxlength="75000" placeholder="Paste text that includes Ingredients and Instructions headings"></textarea>
+      <button type="button" class="secondary-button" id="import-whole-split">Separate ingredients &amp; instructions</button>
+      <p id="import-whole-message" role="status" aria-live="polite" class="muted"></p>
+      <details class="compact-section" id="import-whole-other-panel" hidden>
+        <summary>Other text (not imported)</summary>
+        <p class="muted">Copy any needed information into the fields below before continuing.</p>
+        <label for="import-whole-other">Unassigned text</label>
+        <textarea id="import-whole-other" rows="5" readonly></textarea>
+      </details>
+    </details>
+    <label for="import-title">Recipe name</label><input id="import-title" required maxlength="200">
+    <label for="import-servings">Original servings (optional)</label><input id="import-servings" type="number" min="1" max="1000" step="1" inputmode="numeric">
+    <label for="import-source">Original recipe link (optional)</label><input id="import-source" type="url" placeholder="https://...">
+    <label for="import-ingredients">Ingredients (one per line)</label><textarea id="import-ingredients" rows="7" required maxlength="20000" placeholder="2 cups pasta sauce&#10;1 box spaghetti"></textarea>
+    <details class="compact-section"><summary>Equipment list (optional)</summary><label for="import-equipment">Original equipment (one per line)</label><textarea id="import-equipment" rows="3" maxlength="10000"></textarea></details><label for="import-instructions">Original instructions</label><textarea id="import-instructions" rows="7" maxlength="50000"></textarea>
+    <button type="submit" class="primary-button">Review Ingredients</button>
+    <button type="button" class="secondary-button" id="recipe-import-cancel">Cancel</button>
+  </form>
+  <form id="recipe-import-review" hidden>
+    <p id="import-review-title"></p>
+    <p class="muted">Tap an ingredient to review its match, create items, or edit details. Repeated ingredients share the same inventory match, with separate amounts. Link the first OR choice to enable its alternatives.</p>
+    <p id="import-review-summary" class="muted" role="status" aria-live="polite"></p>
+    <details class="compact-section meal-editor" id="import-meal-types"><summary>Meal types (optional)</summary><label class="kitchen-check"><input type="checkbox" id="import-meal-auto" checked> Use automatic suggestions</label><div class="meal-options"><label class="kitchen-check"><input type="checkbox" data-meal-type="Breakfast" value="Breakfast"> Breakfast</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Lunch" value="Lunch"> Lunch</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Dinner" value="Dinner"> Dinner</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Snacks" value="Snacks"> Snacks</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Desserts" value="Desserts"> Desserts</label></div><p class="muted">Select any number of meals, or none. Grocery categories stay unchanged.</p></details><div id="import-review-rows"></div>
+    <details class="compact-section"><summary>Instructions (review)</summary><p id="import-instructions-preview" class="recipe-text"></p></details>
+    <details class="compact-section" id="import-raw-instructions-panel" hidden><summary>Original pasted instructions</summary><p id="import-raw-instructions-preview" class="recipe-text"></p></details>
+    <details class="compact-section" id="import-equipment-panel"><summary>Review required equipment</summary><p class="muted">Check tools and supplies found in the original text. Remove anything not needed, link inventory items, or keep unlinked. No stock changes until you finish cooking.</p><div id="import-equipment-review"></div><button type="button" class="secondary-button" id="import-equipment-add">+ Add equipment</button></details><div id="import-step-review"></div>
+    <p id="import-message" role="status" aria-live="polite"></p>
+    <button type="submit" class="primary-button">Save Imported Recipe</button>
+    <button type="button" class="secondary-button" id="import-back">Back to pasted text</button>
+    <button type="button" class="secondary-button" id="import-review-cancel">Cancel</button>
+  </form>
+</section>
+<!-- RECIPE EDITOR -->
+<section id="edit-recipe-screen" class="screen" hidden>
+  <h2 id="recipe-editor-title">Edit Recipe</h2>
+  <form id="recipe-editor-form">
+    <label for="recipe-name">Recipe name</label><input id="recipe-name" required>
+    <label for="recipe-servings">Servings (optional)</label><input id="recipe-servings" type="number" min="1" max="1000" step="1">
+    <details class="compact-section meal-editor" id="recipe-meal-types"><summary>Meal types (optional)</summary><label class="kitchen-check"><input type="checkbox" id="recipe-meal-auto" checked> Use automatic suggestions</label><div class="meal-options"><label class="kitchen-check"><input type="checkbox" data-meal-type="Breakfast" value="Breakfast"> Breakfast</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Lunch" value="Lunch"> Lunch</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Dinner" value="Dinner"> Dinner</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Snacks" value="Snacks"> Snacks</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Desserts" value="Desserts"> Desserts</label></div><p class="muted">Select any number of meals, or none. Grocery categories stay unchanged.</p></details><h3>Ingredients</h3><p class="muted">Choose one for alternatives, or include all for ingredients that go together.</p>
+    <button type="button" class="secondary-button" id="recipe-reorder-toggle" aria-pressed="false" hidden>Reorder groups</button>
+    <p id="recipe-reorder-status" class="muted" role="status" aria-live="polite"></p>
+    <div id="recipe-editor-ingredients"></div>
+    <button type="button" class="secondary-button" id="recipe-add-group">+ Add Ingredient Group</button>
+    <details class="compact-section"><summary>Cooking instructions</summary><label for="recipe-instructions">Instructions (one step per line)</label><textarea id="recipe-instructions" rows="6"></textarea><button type="button" class="secondary-button" id="recipe-analyze-steps">Review cooking steps and timers</button><div id="recipe-step-review"></div></details>
+    <details class="compact-section"><summary>Required equipment</summary><p class="muted">Add tools and consumable supplies, or detect mentions in your instructions. OR choices are alternatives.</p><div id="recipe-equipment"></div><button type="button" class="secondary-button" id="recipe-equipment-add">+ Add equipment</button><button type="button" class="secondary-button" id="recipe-equipment-detect">Find equipment in instructions</button></details>
+    <details class="compact-section"><summary>Additional details</summary><label for="recipe-description">Description</label><textarea id="recipe-description"></textarea><label for="recipe-source">Source link (optional)</label><input id="recipe-source" type="url" placeholder="https://..."><label for="recipe-notes">Notes</label><textarea id="recipe-notes"></textarea></details>
+    <button type="submit" class="primary-button">Save Recipe</button>
+    <button type="button" class="secondary-button" data-screen="recipes">Cancel</button>
+    <button type="button" class="danger-button recipe-delete" id="recipe-delete" data-action="delete-recipe" hidden>Delete Recipe</button>
+  </form>
+</section>
+
+<!-- EDIT ITEM SCREEN -->
+
+<section id="edit-item-screen"
+         class="screen"
+         hidden>
+
+    <h2>Edit Item</h2>
+
+    <form id="edit-item-form">
+
+        <input type="hidden" id="edit-item-id">
+
+        <label for="edit-item-name">
+            Item name
+        </label>
+
+        <input type="text"
+               id="edit-item-name"
+               required>
+
+        <details class="compact-section" id="edit-barcode-panel">
+    <summary>Product barcodes (optional)</summary>
+    <label for="edit-barcodes">Linked UPC / EAN codes (one per line)</label>
+    <textarea id="edit-barcodes" rows="2" maxlength="1600" placeholder="Enter the complete digits"></textarea>
+    <p class="muted">Multiple package barcodes can point to this item. For UPC-E, use Scan barcode and choose UPC-E.</p>
+</details>
+<label for="edit-category-picker">Category</label>
+        <select id="edit-category-picker"><option value="">Uncategorized</option></select>
+        <div id="edit-category-custom" hidden>
+            <label for="edit-item-category">New category name</label>
+            <input type="text" id="edit-item-category" maxlength="80" placeholder="e.g. Cereal">
+        </div>
+
+        <label for="edit-item-storage">
+            Home storage location
+        </label>
+
+        <select id="edit-item-storage">
+            <option value="">Unassigned</option>
+        </select>
+
+        <label for="edit-new-storage">
+            Or create a new storage location
+        </label>
+
+        <input type="text"
+               id="edit-new-storage"
+               placeholder="Optional">
+
+        <label for="edit-aisle-picker">Aisle or store section (optional)</label>
+        <select id="edit-aisle-picker"><option value="">No aisle assigned</option></select>
+        <div id="edit-aisle-custom" hidden>
+            <label for="edit-item-aisle">Enter aisle number(s) or section(s)</label>
+            <input type="text" id="edit-item-aisle" placeholder="e.g. 9, 13 or Produce">
+        </div>
+
+        <details class="compact-section meal-editor" id="edit-meal-types"><summary>Meal types (optional)</summary><label class="kitchen-check"><input type="checkbox" id="edit-meal-auto" checked> Use automatic suggestions</label><div class="meal-options"><label class="kitchen-check"><input type="checkbox" data-meal-type="Breakfast" value="Breakfast"> Breakfast</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Lunch" value="Lunch"> Lunch</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Dinner" value="Dinner"> Dinner</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Snacks" value="Snacks"> Snacks</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Desserts" value="Desserts"> Desserts</label></div><p class="muted">Select any number of meals, or none. Grocery categories stay unchanged.</p></details><details class="compact-section" id="edit-equipment-options"><summary>Item type &amp; equipment specifications</summary>
+  <label for="edit-usage-type">Recipe use</label><select id="edit-usage-type"><option value="">Not specified (usual item behavior)</option><option value="ingredient">Ingredient</option><option value="consumable">Consumable supply</option><option value="reusable">Reusable equipment</option></select>
+  <label for="edit-equipment-specification">Specification (optional)</label><input id="edit-equipment-specification" maxlength="160" placeholder="e.g. 8 × 8 inches, glass">
+  <p class="muted">Reusable equipment is never deducted when finishing cooking.</p></details>
+  <details class="compact-section" id="edit-shopping-options">
+            <summary>Shopping options</summary>
+            <label for="edit-bag-size">Packing size</label>
+            <select id="edit-bag-size">
+                <option value="auto">Automatic (regular; paper towels separate)</option>
+                <option value="small">Small</option>
+                <option value="regular">Regular</option>
+                <option value="large">Large</option>
+                <option value="carry">Carry separately (no bag)</option>
+            </select>
+        </details>
+
+        <label for="edit-item-status">
+            Inventory status
+        </label>
+
+        <select id="edit-item-status">
+            <option value="good">Good</option>
+            <option value="low">Low</option>
+            <option value="out">Out</option>
+            <option value="unknown">Unknown</option>
+        </select>
+
+        <details class="compact-section freshness-editor" id="edit-freshness"><summary>Freshness &amp; food dates (optional)</summary>
+    <label for="edit-fresh-profile">Storage guidance</label>
+    <select id="edit-fresh-profile"><option value="">No automatic storage guidance</option></select>
+    <p class="muted" id="edit-fresh-guide"></p>
+    <label for="edit-fresh-days">Use within this many days after opening (package directions)</label>
+    <input type="number" min="1" max="3650" step="1" inputmode="numeric" id="edit-fresh-days" placeholder="Optional">
+    <label for="edit-fresh-receive-days">Personal reminder: days after buying / receiving</label>
+    <input type="number" min="1" max="3650" step="1" inputmode="numeric" id="edit-fresh-receive-days" placeholder="Optional">
+    <p id="edit-fresh-current" class="muted"></p>
+    <fieldset class="freshness-date-fields" id="edit-fresh-dates">
+      <legend>Oldest stock on hand</legend>
+      <label for="edit-fresh-received">Bought / received on</label><input type="date" id="edit-fresh-received">
+      <label for="edit-fresh-opened">Opened / sliced on</label><input type="date" id="edit-fresh-opened">
+      <label for="edit-fresh-date">Package date or personal use-by date</label><input type="date" id="edit-fresh-date">
+      <label for="edit-fresh-source">Source (optional)</label><input type="text" maxlength="100" id="edit-fresh-source" placeholder="e.g. Gift or Purchased">
+      <label id="edit-fresh-review-wrap" class="checkbox-label" hidden><input id="edit-fresh-reviewed" type="checkbox">I checked the oldest stock and confirmed these dates</label>
+    </fieldset>
+    <p class="muted">Dates are reminders, not a safety verdict. Use the earlier applicable date, follow the label, and consider storage and handling. Do not use food if its safety is uncertain. <a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts" target="_blank" rel="noopener noreferrer">Official storage chart</a>.</p>
+    </details>
+        <fieldset class="item-extras">
+          <legend>Quantity (optional)</legend>
+          <label for="edit-count">Amount on hand (optional)</label>
+          <div class="quantity-controls quantity-form-controls">
+              <button type="button" class="secondary-button" id="edit-count-minus" aria-label="Decrease amount on hand" disabled>−</button>
+              <div class="quantity-form-center"><input type="number" class="quantity-form-value" id="edit-count" min="0" step="any" inputmode="decimal" placeholder="0" aria-describedby="edit-count-hint"><span id="edit-count-unit" class="quantity-form-unit" hidden></span></div>
+              <button type="button" class="secondary-button" id="edit-count-plus" aria-label="Increase amount on hand">+</button>
+          </div>
+          <p class="muted quantity-hint" id="edit-count-hint">Blank = not counted.</p>
+          <label for="edit-unit-picker">Unit of measurement</label>
+          <select id="edit-unit-picker"><option value="">No unit selected</option></select>
+          <div id="edit-unit-custom" hidden>
+              <label for="edit-unit">Custom unit</label><input id="edit-unit" maxlength="80" placeholder="e.g. Tray">
+          </div>
+          <p class="muted" id="edit-unit-hint" hidden>Suggested from the item. Change it if needed.</p>
+          <label for="edit-count-kind">Count represents</label><select id="edit-count-kind"><option value="total">Total on hand</option><option value="spare">Spare / unopened only</option></select>
+          <p class="muted">A total of 0 automatically marks this item Out. Zero spares does not mean Out. Other stock statuses remain manual.</p>
+        </fieldset>
+        <fieldset class="item-extras">
+          <legend>Cooking information (optional)</legend>
+          <div id="item-cooking-methods"></div>
+          <button type="button" class="secondary-button" id="add-cooking-method">+ Cooking Method</button>
+        </fieldset>
+        <label class="checkbox-label">
+            <input type="checkbox"
+                   id="edit-item-shopping">
+            On shopping list
+        </label>
+
+        <button type="submit"
+                class="primary-button">
+            Save Changes
+        </button>
+        <button type="submit" class="secondary-button" value="recipe">Save &amp; Add to Recipe</button>
+
+        <button type="button"
+                class="secondary-button"
+                data-action="cancel-item-edit">
+            Cancel
+        </button>
+        <div class="item-delete-section">
+            <button type="button" class="danger-button" id="edit-delete-item" data-action="delete-item">Delete Item</button>
+        </div>
+
+    </form>
+
+</section>
+
+
+
+        <!-- QUICK ADD SCREEN -->
+
+        <section id="add-screen"
+                 class="screen"
+                 hidden>
+
+            <h2>Quick Add</h2>
+            <button type="button" class="secondary-button barcode-open" data-open-barcode>Scan barcode</button>
+            <button type="button" class="secondary-button" data-action="add-leftover">+ Add Leftovers</button>
+
+            <form id="add-item-form">
+
+                <label for="item-name">
+                    Item name
+                </label>
+
+                <input type="text"
+                       id="item-name"
+                       required
+                       placeholder="e.g. Eggs">
+
+<details class="compact-section" id="add-barcode-panel">
+    <summary>Product barcodes (optional)</summary>
+    <label for="add-barcodes">Linked UPC / EAN codes (one per line)</label>
+    <textarea id="add-barcodes" rows="2" maxlength="1600" placeholder="Enter the complete digits"></textarea>
+    <p class="muted">Multiple package barcodes can point to this item. For UPC-E, use Scan barcode and choose UPC-E.</p>
+</details>
+<label for="add-category-picker">Category (optional)</label>
+<select id="add-category-picker"><option value="">Uncategorized</option></select>
+<div id="add-category-custom" hidden>
+    <label for="add-item-category">New category name</label>
+    <input type="text" id="add-item-category" maxlength="80" placeholder="e.g. Cereal">
+</div>
+
+<label for="add-item-storage">
+    Home storage location
+</label>
+
+<select id="add-item-storage">
+    <option value="">Unassigned</option>
+</select>
+
+<label for="add-new-storage">
+    Or create a new storage location
+</label>
+
+<input type="text"
+       id="add-new-storage"
+       placeholder="Optional">
+
+
+                <label for="add-aisle-picker">Aisle or store section (optional)</label>
+                <select id="add-aisle-picker"><option value="">No aisle assigned</option></select>
+                <div id="add-aisle-custom" hidden>
+                    <label for="item-aisle">Enter aisle number(s) or section(s)</label>
+                    <input type="text" id="item-aisle" placeholder="e.g. 9, 13 or Produce">
+                </div>
+
+                <details class="compact-section meal-editor" id="add-meal-types"><summary>Meal types (optional)</summary><label class="kitchen-check"><input type="checkbox" id="add-meal-auto" checked> Use automatic suggestions</label><div class="meal-options"><label class="kitchen-check"><input type="checkbox" data-meal-type="Breakfast" value="Breakfast"> Breakfast</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Lunch" value="Lunch"> Lunch</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Dinner" value="Dinner"> Dinner</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Snacks" value="Snacks"> Snacks</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Desserts" value="Desserts"> Desserts</label></div><p class="muted">Select any number of meals, or none. Grocery categories stay unchanged.</p></details><details class="compact-section" id="add-equipment-options"><summary>Item type &amp; equipment specifications</summary>
+  <label for="add-usage-type">Recipe use</label><select id="add-usage-type"><option value="">Not specified (usual item behavior)</option><option value="ingredient">Ingredient</option><option value="consumable">Consumable supply</option><option value="reusable">Reusable equipment</option></select>
+  <label for="add-equipment-specification">Specification (optional)</label><input id="add-equipment-specification" maxlength="160" placeholder="e.g. 8 × 8 inches, glass">
+  <p class="muted">Reusable equipment is never deducted when finishing cooking.</p></details>
+  <details class="compact-section" id="add-shopping-options">
+                    <summary>Shopping options</summary>
+                    <label for="add-bag-size">Packing size</label>
+                    <select id="add-bag-size">
+                        <option value="auto">Automatic (regular; paper towels separate)</option>
+                        <option value="small">Small</option>
+                        <option value="regular">Regular</option>
+                        <option value="large">Large</option>
+                        <option value="carry">Carry separately (no bag)</option>
+                    </select>
+                </details>
+
+                <label for="add-destination">
+                    Where should this go?
+                </label>
+
+                <select id="add-destination">
+
+                    <option value="shopping">
+                        Shopping List
+                    </option>
+
+                    <option value="inventory">
+                        Home Inventory
+                    </option>
+
+                    <option value="database">
+                        Item Database Only
+                    </option>
+
+                </select>
+
+        <details class="compact-section freshness-editor" id="add-freshness"><summary>Freshness &amp; food dates (optional)</summary>
+    <label for="add-fresh-profile">Storage guidance</label>
+    <select id="add-fresh-profile"><option value="">No automatic storage guidance</option></select>
+    <p class="muted" id="add-fresh-guide"></p>
+    <label for="add-fresh-days">Use within this many days after opening (package directions)</label>
+    <input type="number" min="1" max="3650" step="1" inputmode="numeric" id="add-fresh-days" placeholder="Optional">
+    <label for="add-fresh-receive-days">Personal reminder: days after buying / receiving</label>
+    <input type="number" min="1" max="3650" step="1" inputmode="numeric" id="add-fresh-receive-days" placeholder="Optional">
+    
+    <fieldset class="freshness-date-fields" id="add-fresh-dates" hidden disabled>
+      <legend>Oldest stock on hand</legend>
+      <label for="add-fresh-received">Bought / received on</label><input type="date" id="add-fresh-received">
+      <label for="add-fresh-opened">Opened / sliced on</label><input type="date" id="add-fresh-opened">
+      <label for="add-fresh-date">Package date or personal use-by date</label><input type="date" id="add-fresh-date">
+      <label for="add-fresh-source">Source (optional)</label><input type="text" maxlength="100" id="add-fresh-source" placeholder="e.g. Gift or Purchased">
+      
+    </fieldset>
+    <p class="muted">Dates are reminders, not a safety verdict. Use the earlier applicable date, follow the label, and consider storage and handling. Do not use food if its safety is uncertain. <a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts" target="_blank" rel="noopener noreferrer">Official storage chart</a>.</p>
+    </details>
+        <div class="quick-stock-fields">
+          <label for="add-stock-status">Stock status</label>
+          <select id="add-stock-status">
+              <option value="default">Default for destination</option>
+              <option value="good">Good</option>
+              <option value="low">Low</option>
+              <option value="out">Out</option>
+              <option value="unknown">? — Not checked</option>
+          </select>
+          <label for="add-count">Amount on hand (optional)</label>
+          <div class="quantity-controls quantity-form-controls">
+              <button type="button" class="secondary-button" id="add-count-minus" aria-label="Decrease amount on hand" disabled>−</button>
+              <div class="quantity-form-center"><input type="number" class="quantity-form-value" id="add-count" min="0" step="any" inputmode="decimal" placeholder="0" aria-describedby="add-count-hint"><span id="add-count-unit" class="quantity-form-unit" hidden></span></div>
+              <button type="button" class="secondary-button" id="add-count-plus" aria-label="Increase amount on hand">+</button>
+          </div>
+          <p class="muted quantity-hint" id="add-count-hint">Blank = not counted.</p>
+          <p class="muted">A total of 0 marks Out. Leave blank if you haven't counted.</p>
+          <label for="add-unit-picker">Unit of measurement</label>
+          <select id="add-unit-picker"><option value="">No unit selected</option></select>
+          <div id="add-unit-custom" hidden>
+              <label for="add-unit">Custom unit</label><input id="add-unit" maxlength="80" placeholder="e.g. Tray">
+          </div>
+          <p class="muted" id="add-unit-hint" hidden>Suggested from the item. Change it if needed.</p>
+        </div>
+        <details class="compact-section"><summary>Quantity tracking options</summary>
+          <label for="add-count-kind">Count represents</label><select id="add-count-kind"><option value="total">Total on hand</option><option value="spare">Spare / unopened only</option></select>
+          <p class="muted">A total of 0 automatically marks this item Out. Zero spares does not mean Out. Other stock statuses remain manual.</p>
+        </details>
+        <details class="compact-section"><summary>Cooking information (optional)</summary>
+          <div id="quick-cooking-methods"></div>
+          <button type="button" class="secondary-button" id="quick-add-cooking-method">+ Cooking Method</button>
+        </details>
+                <button type="submit"
+                        class="primary-button">
+
+                    Save Item
+
+                </button>
+                <button type="submit" class="secondary-button" value="recipe">Save &amp; Add to Recipe</button>
+
+            </form>
+
+        </section>
+
+
+<!-- BULK STORAGE REASSIGNMENT SCREEN -->
+
+<section id="bulk-storage-screen"
+         class="screen"
+         hidden>
+
+    <h2>Move Items</h2>
+
+    <p class="muted">
+        Select the items you want to move
+        to a different storage location.
+    </p>
+
+    <form id="bulk-storage-form">
+
+        <label for="bulk-storage-source">
+            Current storage location
+        </label>
+
+        <select id="bulk-storage-source">
+            <option value="all">All locations</option>
+        </select>
+
+        <label for="bulk-storage-search">
+            Find items
+        </label>
+
+        <input type="search"
+               id="bulk-storage-search"
+               placeholder="Search items...">
+
+        <div class="bulk-selection-actions">
+
+            <button type="button"
+                    class="secondary-button"
+                    id="bulk-select-all">
+                Select All Shown
+            </button>
+
+            <button type="button"
+                    class="secondary-button"
+                    id="bulk-deselect-all">
+                Clear Selection
+            </button>
+
+        </div>
+
+        <p id="bulk-selected-count"
+           class="muted"
+           aria-live="polite">
+            0 items selected
+        </p>
+
+        <div id="bulk-storage-items"></div>
+
+        <label for="bulk-storage-destination">
+            Move selected items to
+        </label>
+
+        <select id="bulk-storage-destination">
+            <option value="">Unassigned</option>
+        </select>
+
+        <button type="submit"
+                class="primary-button"
+                id="bulk-move-button"
+                disabled>
+            Move Selected Items
+        </button>
+
+        <button type="button"
+                class="secondary-button"
+                data-screen="storage-locations">
+            Cancel
+        </button>
+
+    </form>
+
+</section>
+
+
+
+<!-- STORAGE LOCATIONS SCREEN -->
+
+<section id="storage-locations-screen"
+         class="screen"
+         hidden>
+
+    <h2>Storage Locations</h2>
+
+    <p class="muted">
+        Organize where you keep things at home.
+    </p>
+
+    <form id="add-storage-location-form">
+
+        <label for="new-storage-location-name">
+            New storage location
+        </label>
+
+        <input type="text"
+               id="new-storage-location-name"
+               placeholder="e.g. Medicine Cabinet"
+               required>
+
+        <button type="submit"
+                class="primary-button">
+            + Add Location
+        </button>
+
+    </form>
+
+
+<button type="button"
+        class="secondary-button"
+        data-screen="bulk-storage"
+        id="open-bulk-storage">
+
+    Move Items Between Locations
+
+</button>
+
+<h3>Your Locations</h3>
+
+    <div id="storage-location-list"></div>
+
+    <button type="button"
+            class="secondary-button"
+            data-screen="settings">
+
+        Back to Settings
+
+    </button>
+
+</section>
+
+
+
+        <section id="aisles-screen" class="screen" hidden>
+            <h2>Store Aisles</h2>
+            <p id="aisle-store-name" class="muted"></p>
+            <form id="aisle-directory-form">
+                <label for="aisle-existing">Choose an existing aisle (optional)</label>
+                <select id="aisle-existing"><option value="">New aisle…</option></select>
+                <p id="aisle-examples" class="muted" hidden></p>
+                <label for="aisle-name">Aisle number or section</label>
+                <input id="aisle-name" type="text" maxlength="80" required placeholder="e.g. 10 or Produce">
+                <label for="aisle-description">What is in this aisle? (optional)</label>
+                <input id="aisle-description" type="text" maxlength="180" placeholder="e.g. Chips, crackers, soda">
+                <button type="submit" class="primary-button">Save aisle</button>
+                <button type="button" id="aisle-remove" class="secondary-button" hidden>Remove saved description</button>
+                <p id="aisle-save-status" role="status" class="muted"></p>
+            </form>
+            <button type="button" class="secondary-button" data-screen="settings">Back to Settings</button>
+        </section>
+
+        <section id="categories-screen" class="screen" hidden>
+            <h2>Manage Categories</h2>
+            <p class="muted" id="category-manager-summary"></p>
+            <form id="category-manager-add-form" class="card">
+                <label for="category-manager-new">New category</label>
+                <input id="category-manager-new" type="text" maxlength="80" required placeholder="e.g. Music Supplies">
+                <button type="submit" class="primary-button">+ Add category</button>
+            </form>
+            <section class="card">
+                <label for="category-manager-existing">Your categories</label>
+                <select id="category-manager-existing"><option value="">Choose a category…</option></select>
+                <div id="category-manager-edit" hidden>
+                    <p id="category-manager-count" class="muted"></p>
+                    <form id="category-manager-rename-form">
+                        <label for="category-manager-name">Category name</label>
+                        <input id="category-manager-name" type="text" maxlength="80" required>
+                        <button type="submit" class="secondary-button">Rename category</button>
+                    </form>
+                    <hr class="category-manager-rule">
+                    <label for="category-manager-target">Merge into another category</label>
+                    <select id="category-manager-target"><option value="">Choose destination…</option></select>
+                    <button type="button" id="category-manager-merge" class="secondary-button" disabled>Merge categories</button>
+                    <hr class="category-manager-rule">
+                    <button type="button" id="category-manager-delete" class="danger-button">Delete category</button>
+                    <p class="muted category-manager-delete-note">Items stay in your inventory as Uncategorized.</p>
+                </div>
+            </section>
+            <p id="category-manager-status" class="muted" role="status" aria-live="polite"></p>
+            <button type="button" class="secondary-button" data-screen="settings">Back to Settings</button>
+        </section>
+
+        <section id="units-screen" class="screen" hidden>
+            <h2>Manage Units of Measurement</h2>
+            <p class="muted" id="unit-manager-summary"></p>
+            <form id="unit-manager-add-form" class="card">
+                <label for="unit-manager-new-singular">Singular form</label>
+                <input id="unit-manager-new-singular" maxlength="80" required placeholder="e.g. Tray">
+                <label for="unit-manager-new-plural">Plural form</label>
+                <input id="unit-manager-new-plural" maxlength="80" required placeholder="e.g. Trays">
+                <button type="submit" class="primary-button">+ Add measurement</button>
+            </form>
+            <section class="card">
+                <label for="unit-manager-existing">Your measurements</label>
+                <select id="unit-manager-existing"><option value="">Choose a measurement…</option></select>
+                <div id="unit-manager-edit" hidden>
+                    <p id="unit-manager-count" class="muted"></p>
+                    <form id="unit-manager-rename-form">
+                        <label for="unit-manager-singular">Singular form</label>
+                        <input id="unit-manager-singular" maxlength="80" required>
+                        <label for="unit-manager-plural">Plural form</label>
+                        <input id="unit-manager-plural" maxlength="80" required>
+                        <button type="submit" class="secondary-button">Save measurement</button>
+                    </form>
+                    <hr class="category-manager-rule">
+                    <label for="unit-manager-target">Replacement measurement (optional)</label>
+                    <select id="unit-manager-target"><option value="">No replacement / clear unit</option></select>
+                    <button type="button" id="unit-manager-merge" class="secondary-button" disabled>Merge into selected unit</button>
+                    <button type="button" id="unit-manager-delete" class="danger-button">Delete measurement</button>
+                    <p class="muted">Removing or merging a measurement never changes item counts or recipe amounts.</p>
+                </div>
+            </section>
+            <button type="button" id="unit-manager-restore" class="secondary-button">Restore missing default measurements</button>
+            <p id="unit-manager-status" class="muted" role="status" aria-live="polite"></p>
+            <button type="button" class="secondary-button" data-screen="settings">Back to Settings</button>
+        </section>
+
+        <!-- SETTINGS SCREEN -->
+
+        <section id="settings-screen"
+                 class="screen"
+                 hidden>
+
+            <h2>Settings</h2>
+            <section class="card" id="beta-profile">
+              <h3>Your Profile</h3>
+              <form id="beta-profile-form">
+                <label for="beta-name">Your name (optional)</label><input id="beta-name" maxlength="60" autocomplete="given-name">
+                <label for="beta-store">Preferred store</label><select id="beta-store"></select>
+                <label for="beta-store-name">Store name</label><input id="beta-store-name" maxlength="100" required>
+                <button type="submit" class="primary-button">Save profile</button>
+              </form>
+              <details><summary>Add another store</summary><form id="beta-add-store-form"><label for="beta-new-store">Store name</label><input id="beta-new-store" maxlength="100" required><button class="secondary-button" type="submit">Add and select store</button></form></details>
+              <p id="beta-profile-status" role="status" class="muted"></p>
+            </section>
+            <section class="card" id="beta-help">
+              <h3>Help &amp; Feedback</h3>
+              <button class="secondary-button" type="button" id="beta-replay">Replay tutorial</button>
+              <label class="beta-check"><input type="checkbox" id="beta-tips" checked> Show helpful tips</label>
+              <button class="secondary-button" type="button" id="beta-reset-tips">Show tips again</button>
+              <details><summary>Quick guide</summary>
+                <p><strong>Inventory:</strong> Use + Add or Scan Barcode to add an item. Tap +/− to count it, or choose Good, Low, Out or ? to track stock.</p>
+                <p><strong>Shop:</strong> Add items from Inventory or Recipes. Edit quantities and notes, check off purchases, and review them at Checkout. Share only the items you select.</p>
+                <p><strong>Recipes:</strong> Create or import recipes, check ingredients and equipment, and tap Cook to plan timers. Confirm imported instructions and times before cooking.</p>
+                <p><strong>Leftovers:</strong> Log portions from Home or after finishing a meal. Review them in Use Up.</p>
+                <p><strong>Backup:</strong> Save a beta backup regularly. Restore replaces current beta data, and is not a merge.</p>
+              </details>
+              <details><summary>Send feedback</summary>
+                <label for="beta-feedback">What worked or could be better?</label><textarea id="beta-feedback" rows="4" maxlength="4000" placeholder="What were you trying to do? What happened?"></textarea>
+                <p class="muted">Only your message and beta version are included. Choose the recipient yourself; nothing is sent automatically.</p>
+                <button type="button" class="secondary-button" id="beta-send">Share feedback</button>
+                <button type="button" class="secondary-button" id="beta-copy">Copy feedback</button>
+                <p id="beta-feedback-status" role="status" class="muted"></p>
+                <textarea id="beta-feedback-fallback" readonly hidden rows="4" aria-label="Feedback to copy"></textarea>
+              </details>
+            </section>
+
+            <section class="card" id="appearance-settings" aria-labelledby="appearance-heading">
+                <h3 id="appearance-heading">Appearance</h3>
+                <fieldset class="appearance-group">
+                    <legend>Display mode</legend>
+                    <div class="appearance-modes">
+                        <label class="appearance-option"><input type="radio" name="appearance-mode" value="system" checked><span>System</span></label>
+                        <label class="appearance-option"><input type="radio" name="appearance-mode" value="light"><span>Light</span></label>
+                        <label class="appearance-option"><input type="radio" name="appearance-mode" value="dark"><span>Dark</span></label>
+                    </div>
+                </fieldset>
+                <fieldset class="appearance-group">
+                    <legend>Color theme</legend>
+                    <div class="appearance-themes">
+                        <label class="appearance-option"><input type="radio" name="appearance-theme" value="sage" checked><span><i class="theme-swatch swatch-sage" aria-hidden="true"></i>Sage</span></label>
+                        <label class="appearance-option"><input type="radio" name="appearance-theme" value="ocean"><span><i class="theme-swatch swatch-ocean" aria-hidden="true"></i>Ocean</span></label>
+                        <label class="appearance-option"><input type="radio" name="appearance-theme" value="clay"><span><i class="theme-swatch swatch-clay" aria-hidden="true"></i>Terracotta</span></label>
+                        <label class="appearance-option"><input type="radio" name="appearance-theme" value="plum"><span><i class="theme-swatch swatch-plum" aria-hidden="true"></i>Lavender</span></label>
+                    </div>
+                </fieldset>
+                <p class="muted">Appearance is saved on this device.</p>
+                <p id="appearance-status" class="muted" role="status"></p>
+            </section>
+
+
+<section class="card"><h3>Cooking Alerts</h3><label for="cooking-alert-mode">Timer sound</label><select id="cooking-alert-mode"><option value="both">Chime and spoken announcement</option><option value="chime">Chime only</option><option value="voice">Spoken announcement only</option><option value="silent">Silent (visual only)</option></select><label for="cooking-reminder-mode">Schedule reminders</label><select id="cooking-reminder-mode"><option value="both">On-screen and selected timer sound</option><option value="visual">On-screen only</option><option value="off">Off (schedule still available)</option></select><button type="button" class="secondary-button" id="cooking-alert-test">Test alert</button><p id="cooking-alert-status" role="status" class="muted"></p><p class="muted">Keep the app open and test sound on your device. Alerts are not guaranteed with the screen locked or app closed.</p></section>
+<!-- STORAGE LOCATION MANAGER -->
+
+<section class="card">
+
+    <h3>Storage Locations</h3>
+
+    <p>
+        Manage where you keep items in your home.
+    </p>
+
+    <button type="button"
+            class="secondary-button"
+            data-screen="storage-locations">
+
+        Manage Storage Locations
+
+    </button>
+
+</section>
+
+            <section class="card">
+                <h3>Store Aisles</h3>
+                <button type="button" class="secondary-button" data-screen="aisles">Manage store aisles</button>
+            </section>
+
+            <section class="card">
+                <h3>Categories</h3>
+                <button type="button" class="secondary-button" data-screen="categories">Manage categories</button>
+            </section>
+
+            <section class="card">
+                <h3>Units of Measurement</h3>
+                <button type="button" class="secondary-button" data-screen="units">Manage units of measurement</button>
+            </section>
+
+            <section class="card"><h3>Data &amp; Privacy</h3><p>Beta data stays on this device. Download a backup to transfer it to another beta installation. Barcode lookup sends the product code to an online product database; no account or cloud sync is connected.</p></section>
+            <section class="card">
+
+                <h3>Backup &amp; Restore</h3>
+
+                <p>
+                    Save a backup of your inventory,
+                    shopping lists, recipes and app settings.
+                </p>
+
+                <button class="primary-button"
+                        id="export-backup">
+
+                    Download Backup
+
+                </button>
+
+                <p>
+                    Restore a previous backup or transfer
+                    your data from another device.
+                </p>
+
+                <label for="import-backup-file">
+                    Select a backup file
+                </label>
+
+                <input type="file"
+                       id="import-backup-file"
+                       accept=".json,application/json">
+
+                <button class="secondary-button"
+                        id="restore-backup"
+                        disabled>
+
+                    Restore Backup
+
+                </button>
+
+                <p id="backup-status"
+                   role="status"
+                   aria-live="polite"></p>
+
+            </section>
+
+            <section class="card">
+
+                <h3>About This App</h3>
+
+<p>Home Shopping Beta — Version 0.6.14</p>
+                <p>
+                    Your information is stored locally on this device.
+                </p>
+
+                <p>
+                    This beta uses separate local storage and does not connect to the personal cloud account.
+                </p>
+
+            </section>
+
+            <button class="secondary-button"
+                    data-screen="home">
+
+                Back to Home
+
+            </button>
+
+        </section>
+
+<section id="kitchen-screen" class="screen" hidden>
+<p class="muted kitchen-section-label">Cooking Mode</p><p id="kitchen-message" role="status" class="muted"></p><div id="kitchen-content"></div>
+<button class="secondary-button" data-screen="recipes">Back to Recipes</button>
+</section>
+    </main>
+
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <nav class="bottom-nav"
+         aria-label="Main navigation">
+
+        <button data-screen="home"
+                aria-current="page">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span>
+        </button>
+
+        <button data-screen="shopping">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.5 12h12l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg><span>Shop</span>
+        </button>
+
+        <button data-screen="inventory">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M9 6V3h6v3m-5 8h4"/></svg><span>Inventory</span>
+        </button>
+
+        <button data-screen="recipes">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h14a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V3zm0 14h16M8 7h8M8 11h6"/></svg><span>Recipes</span>
+        </button>
+
+        <button data-screen="add">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span>
+        </button>
+
+    </nav>
+
+
+    <dialog id="shopping-note-dialog" aria-labelledby="shopping-note-title">
+        <form id="shopping-note-form">
+            <h2 id="shopping-note-title">Shopping note</h2>
+            <label for="shopping-note-text">Shopping note</label>
+            <textarea id="shopping-note-text" rows="3" maxlength="240" placeholder="e.g. Get the reduced-sodium option"></textarea>
+            <p id="shopping-note-status" class="danger-text" role="status" aria-live="polite"></p>
+            <div class="shopping-note-actions">
+                <button type="button" class="secondary-button" id="shopping-note-remove">Remove note</button>
+                <button type="button" class="secondary-button" id="shopping-note-cancel">Cancel</button>
+                <button type="submit" class="primary-button" id="shopping-note-save">Done</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- APPLICATION SCRIPTS -->
+
+    <dialog id="beta-tour" aria-labelledby="beta-tour-title">
+      <div class="beta-tour-content">
+        <div class="beta-tour-top"><span id="beta-tour-progress" class="muted"></span><button type="button" id="beta-tour-skip" class="secondary-button">Skip setup</button></div>
+        <progress id="beta-tour-bar" max="8" value="1" aria-label="Tutorial progress"></progress>
+        <div id="beta-tour-icon" aria-hidden="true"></div>
+        <h2 id="beta-tour-title" tabindex="-1"></h2>
+        <div id="beta-tour-body"></div>
+        <p id="beta-tour-status" role="status" class="muted"></p>
+        <div class="beta-tour-actions"><button class="secondary-button" type="button" id="beta-tour-back">Back</button><button class="primary-button" type="button" id="beta-tour-next">Continue</button></div>
+      </div>
+    </dialog>
+    <script src="seed-data.js" defer></script>
+
+    <script src="database.js" defer></script>
+
+    <script src="app.js" defer></script>
+    <script src="recipes.js" defer></script>
+    <script src="cooking.js" defer></script>
+    <script src="onboarding.js" defer></script>
+    <script src="barcode.js" defer></script>
+
+</body>
+
+</html>
