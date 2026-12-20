@@ -514,7 +514,7 @@ function mutateItemCategories(operation){
                 result=categoryManagementPlan(itemsReq.result,record,operation);
                 const stamp=new Date().toISOString();
                 for(const item of result.items)items.put({...item,updatedAt:stamp});
-                settings.put({...record,id:"itemCategories",value:result.names,managed:true,updatedAt:stamp});
+                settings.put({...record,id:"itemCategories",value:result.names,managed:true,updatedAt:stamp,...(typeof window!=="undefined"?window.browseCategoryMutation?.(record,operation,result)||{}:{})});
             }catch(e){failure=e;tx.abort();}
         };
         itemsReq.onsuccess=apply;recordReq.onsuccess=apply;

@@ -208,6 +208,7 @@ function selectCategoryForManager(){
     target.replaceChildren(new Option("Choose destination…",""));
     if(row)for(const other of rows.filter(r=>r.key!==row.key))target.add(new Option(other.name,"category:"+other.key));
     document.getElementById("category-manager-merge").disabled=true;
+    if(typeof window!=="undefined")window.browseCategoryManagerSelection?.();
 }
 function setupCategoryManager(){
     const $=id=>document.getElementById(id),status=$("category-manager-status"),existing=$("category-manager-existing"),target=$("category-manager-target");
@@ -221,6 +222,7 @@ function setupCategoryManager(){
         const rows=categoryManagerRows(),row=rows.find(r=>"category:"+r.key===existing.value),dest=rows.find(r=>"category:"+r.key===target.value);
         if(kind!=="add"&&!row)return;
         const operation={kind,source:row?.key,expectedCount:kind==="add"?undefined:row.count,name:kind==="add"?$("category-manager-new").value:$("category-manager-name").value,target:dest?.key};
+        if(kind==="add"&&typeof window!=="undefined")operation.icon=window.browseDraftIcon?.("category");
         try{categoryManagementPlan(appItems,{value:savedItemCategories,managed:managedItemCategories},operation);}
         catch(e){status.textContent=e.message;status.className="danger-text";return;}
         if(kind==="merge"&&!confirm('Merge "'+row.name+'" into "'+dest.name+'"? '+categoryManagerCount(row.count)+' will move to the destination. No items will be deleted.'))return;
@@ -233,7 +235,7 @@ function setupCategoryManager(){
             result=await mutateItemCategories(operation);
             await refreshApp();
             // Update saved select state as well as the visible category directory.
-            if(kind==="add")$("category-manager-new").value="";
+            if(kind==="add"){$("category-manager-new").value="";if(typeof window!=="undefined")window.browseResetDraft?.("category");}
             status.textContent=kind==="delete"?'Category deleted. '+categoryManagerCount(result.affected)+' moved to Uncategorized.':kind==="merge"?'Categories merged. '+categoryManagerCount(result.affected)+' moved.':kind==="rename"?'Category renamed. '+categoryManagerCount(result.affected)+' updated.':'Category added.';
         }catch(e){
             console.error(e);
@@ -329,7 +331,7 @@ function matchesCategory(item,filter){
 }
 function categoryGroupHeading(item,index,items,enabled){
     if(!enabled||index>0&&categoryKey(items[index-1].category)===categoryKey(item.category))return "";
-    return '<h3 class="category-group-heading">'+escapeHTML(categoryLabel(item))+'</h3>';
+    return '<h3 class="category-group-heading">'+(typeof window!=="undefined"?window.browseIconHtml?.("category",categoryLabel(item))||"":"")+escapeHTML(categoryLabel(item))+'</h3>';
 }
 function populateCategoryPicker(prefix,reset=false){
     const picker=document.getElementById(prefix+"-category-picker");
@@ -407,6 +409,7 @@ async function refreshData() {
     appBagCapacity = bagCapacity(await getSetting("shoppingBagCapacity"));
     appBagBuffer = bagBuffer(await getSetting("shoppingBagBuffer"));
     const categoryRecord=await getRecord("settings","itemCategories");
+    if(typeof window!=="undefined")window.browseCategoryIcons?.(categoryRecord);
     const categories=categoryRecord?.value;
     savedItemCategories=Array.isArray(categories)?categories.filter(value=>typeof value==="string"):[];
     managedItemCategories=categoryRecord?.managed===true&&Array.isArray(categories);
@@ -1164,6 +1167,7 @@ function renderInventory() {
         document.getElementById("inventory-list");
 
 const items = getFilteredInventoryItems();
+    if(typeof window!=="undefined")window.renderInventoryBrowse?.();
 
     if (!items.length) {
 
@@ -1200,7 +1204,7 @@ const items = getFilteredInventoryItems();
                     ${freshnessBadge(item,inventory)}
 
                     <div class="item-meta">
-                        ${[!categorySort?categoryLabel(item):"",item.storage,aisleFor(item)].filter(Boolean).map(escapeHTML).join(" · ")}
+                        ${!categorySort&&typeof window!=="undefined"?window.browseIconHtml?.("category",categoryLabel(item))||"":""}${[!categorySort?categoryLabel(item):"",item.storage,aisleFor(item)].filter(Boolean).map(escapeHTML).join(" · ")}
                     </div>
 
                 </div>
@@ -2295,6 +2299,7 @@ async function getStorageLocationNames() {
     const savedLocations =
         await getAllRecords("storageLocations");
 
+    if(typeof window!=="undefined")window.browseLocationRecords?.(savedLocations);
     const names = new Set([
         ...savedLocations.map(location => location.name),
         ...appItems.map(item => item.storage)
@@ -2335,13 +2340,11 @@ async function handleAddStorageLocation(event) {
 
     }
 
-    await saveRecord("storageLocations", {
-
-        name: name
-
-    });
+    const draftIcon=typeof window!=="undefined"?window.browseDraftIcon?.("location"):undefined;
+    await saveRecord("storageLocations", {name, ...(draftIcon?{icon:draftIcon}:{})});
 
     input.value = "";
+    if(typeof window!=="undefined")window.browseResetDraft?.("location");
 
     await renderStorageLocations();
 
@@ -2540,7 +2543,7 @@ async function renderStorageLocations() {
             <div class="storage-location-card">
 
                 <div class="item-name">
-                    ${escapeHTML(location)}
+                    ${typeof window!=="undefined"?window.browseIconHtml?.("location",location)||"":""}${escapeHTML(location)}
                 </div>
 
                 <p class="item-meta">
@@ -2548,6 +2551,7 @@ async function renderStorageLocations() {
                 </p>
 
                 <div class="storage-location-actions">
+                    <button type="button" class="secondary-button" data-change-location-icon="${escapeHTML(location)}">Change icon</button>
 
                     <button type="button"
                         class="secondary-button"

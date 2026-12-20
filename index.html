@@ -314,7 +314,17 @@
                    placeholder="Search inventory...">
 
 
+<details id="inventory-browse" class="inventory-browse" open>
+    <summary id="inventory-browse-label">Browse inventory</summary>
+    <div class="browse-switch" role="group" aria-label="Browse inventory by">
+        <button type="button" id="browse-locations" aria-pressed="true">Locations</button>
+        <button type="button" id="browse-categories" aria-pressed="false">Categories</button>
+    </div>
+    <div id="inventory-browse-grid" class="inventory-browse-grid"></div>
+</details>
 <!-- INVENTORY FILTERS -->
+<details id="inventory-filter-panel" class="inventory-filter-panel">
+    <summary>Filters &amp; sorting</summary>
 
 <div class="inventory-filters">
 
@@ -354,16 +364,11 @@
         <option value="freshness">Freshness priority</option>
     </select>
 
-    <button type="button"
-            class="secondary-button"
-            id="clear-inventory-filters">
-        Clear Filters
-    </button>
-
-    <p id="inventory-result-count"
-       class="muted"
-       aria-live="polite"></p>
-
+</div>
+</details>
+<div class="inventory-results-bar">
+    <p id="inventory-result-count" class="muted" aria-live="polite"></p>
+    <button type="button" class="secondary-button" id="clear-inventory-filters">Clear filters</button>
 </div>
 
 <div id="inventory-list"></div>
@@ -920,6 +925,7 @@
                id="new-storage-location-name"
                placeholder="e.g. Medicine Cabinet"
                required>
+        <button type="button" class="secondary-button icon-edit-button" id="new-location-icon">Choose icon (optional)</button>
 
         <button type="submit"
                 class="primary-button">
@@ -978,6 +984,7 @@
             <form id="category-manager-add-form" class="card">
                 <label for="category-manager-new">New category</label>
                 <input id="category-manager-new" type="text" maxlength="80" required placeholder="e.g. Music Supplies">
+                <button type="button" class="secondary-button icon-edit-button" id="new-category-icon">Choose icon (optional)</button>
                 <button type="submit" class="primary-button">+ Add category</button>
             </form>
             <section class="card">
@@ -990,6 +997,7 @@
                         <input id="category-manager-name" type="text" maxlength="80" required>
                         <button type="submit" class="secondary-button">Rename category</button>
                     </form>
+                    <button type="button" class="secondary-button icon-edit-button" id="category-icon-edit">Change icon</button>
                     <hr class="category-manager-rule">
                     <label for="category-manager-target">Merge into another category</label>
                     <select id="category-manager-target"><option value="">Choose destination…</option></select>
@@ -1186,7 +1194,7 @@
 
                 <h3>About This App</h3>
 
-<p>Home Shopping Beta — Version 0.6.14</p>
+<p>Home Shopping Beta — Version 0.6.15</p>
                 <p>
                     Your information is stored locally on this device.
                 </p>
@@ -1277,7 +1285,20 @@
     <script src="recipes.js" defer></script>
     <script src="cooking.js" defer></script>
     <script src="onboarding.js" defer></script>
+    <dialog id="household-icon-dialog" aria-labelledby="icon-picker-title">
+        <h2 id="icon-picker-title">Choose an icon</h2>
+        <label for="icon-search">Search icons</label>
+        <input type="search" id="icon-search" placeholder="e.g. garage, medicine, food">
+        <button type="button" class="secondary-button icon-edit-button" id="icon-auto" aria-pressed="true">Automatic</button>
+        <div id="icon-options"></div>
+        <p id="icon-picker-status" class="muted" role="status"></p>
+        <div class="icon-dialog-actions">
+            <button type="button" class="secondary-button" id="icon-picker-cancel">Cancel</button>
+            <button type="button" class="primary-button" id="icon-picker-save">Save icon</button>
+        </div>
+    </dialog>
     <script src="barcode.js" defer></script>
+    <script src="browse-icons.js" defer></script>
 
 </body>
 
