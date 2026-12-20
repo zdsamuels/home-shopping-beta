@@ -15,7 +15,7 @@ function suggestedMealTypes(record,kind='item'){
     if(!record)return [];
     const name=String(record.name||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     const category=String(record.category||'').toLowerCase().trim();
-    if(kind==='item'&&(['reusable','consumable'].includes(record.usageType)||/^(equipment|tools|cleaning supplies|household supplies|personal care|toiletries|health|pet supplies|baby supplies|office supplies|electronics|automotive|laundry|paper products)$/.test(category)))return [];
+    if(kind==='item'&&( (typeof window!=='undefined'&&window.productHints?.blocked(record))||['reusable','consumable','nonfood','medicine'].includes(record.usageType)||/^(equipment|tools|cleaning supplies|household supplies|personal care|toiletries|health|pet supplies|baby supplies|office supplies|electronics|automotive|laundry|paper products)$/.test(category)))return [];
     const tags=new Set(),add=(...types)=>types.forEach(type=>tags.add(type));
     // Explicit terms beat broad grocery categories (e.g. breakfast sausage).
     if(/\b(?:breakfast|brunch|cereals?|oatmeal|porridge|granola|pancakes?|waffles?|bagels?|french toast)\b/.test(name))add('Breakfast');
@@ -86,7 +86,7 @@ function mealReadiness(recipe,items=appItems,lookup=itemFor,stock=inventoryFor,e
     const required=(recipe.ingredients||[]).filter(g=>!g.optional);
     if(!required.length)return false;
     // Require at least one Good, date-clear choice for every required group.
-    const good=id=>{const item=lookup(id),inv=stock(id);return !!item&&inv?.status==='good'&&!(item.quantityTracking?.kind!=='spare'&&item.quantityTracking?.count===0)&&!(typeof freshnessState==='function'&&freshnessNeedsCheck(freshnessState(item,inv)));};
+    const good=id=>{const item=lookup(id),inv=stock(id);return !!item&&!(typeof window!=='undefined'&&window.productHints?.blocked(item))&&inv?.status==='good'&&!(item.quantityTracking?.kind!=='spare'&&item.quantityTracking?.count===0)&&!(typeof freshnessState==='function'&&freshnessNeedsCheck(freshnessState(item,inv)));};
     if(!required.every(g=>ingredientIds(g).some(good)))return false;
     if(equipment.length&&savedEquipmentRequirements(recipe)===null)return false;
     return equipmentReadiness(equipment,lookup,stock).filter(row=>!row.group.optional).every(row=>row.ready);
@@ -143,6 +143,7 @@ function unitPickerValue(prefix,raw="",suggested=false){
 }
 let addUnitProduct=null;
 function suggestAddUnit(product=null){
+    if(typeof window!=="undefined"&&window.productHints){window.productHints.apply(product);return;}
     const input=field("add-unit"),picker=field("add-unit-picker"),name=field("item-name")?.value.trim()||"";
     if(!input||!picker||input.dataset?.userEdited==="true")return;
     if(product)addUnitProduct={name,product};
@@ -560,7 +561,7 @@ function appendAlternative(group, id='', fallbackName='', member={}) {
 }
 function renderIngredientPicker(group) {
     const query=group.querySelector('.ingredient-search').value.trim().toLowerCase(), selected=new Set(pickedRows(group).map(pickedId));
-    const matches=sortItems(appItems).filter(item=>String(item.name||'').toLowerCase().includes(query));
+    const matches=sortItems(appItems).filter(item=>!(typeof window!=='undefined'&&window.productHints?.blocked(item))&&String(item.name||'').toLowerCase().includes(query));
     const results=group.querySelector('.ingredient-results');results.replaceChildren();
     for(const item of matches){
         const label=document.createElement('label');label.className='recipe-editor-check ingredient-result';
@@ -708,6 +709,7 @@ function equipmentMatchKey(o){
 function equipmentItemCompatibility(option,item){
     if(!item)return 'Unlinked — review';
     const type=itemEquipmentKind(item);
+    if(['medicine','nonfood','ingredient'].includes(item.usageType)||(typeof window!=='undefined'&&(window.productHints?.blocked(item)&&!type||['medicine','nonfood'].includes(window.productHints?.ruleFor(item)?.[5]))))return 'Not cooking equipment — review';
     if(type&&type!==option.kind)return 'Different item type — review';
     const need=option.name+' '+option.specification,have=item.name+' '+(item.equipmentSpecification||'');
     const dim=equipmentDimensions(option.specification)||equipmentDimensions(option.name),actual=equipmentDimensions(item.equipmentSpecification)||equipmentDimensions(item.name);
@@ -1002,6 +1004,8 @@ async function saveRecipeEditor(event) {
         catch(e){group.open=true;alert(e.message);return;}
     }
     const previous = editingRecipe || {};
+    const priorIds=new Set((previous.ingredients||[]).flatMap(ingredientIds));
+    if(typeof window!=='undefined'&&ingredients.flatMap(ingredientIds).some(id=>!priorIds.has(id)&&window.productHints?.blocked(itemFor(id)))){alert('A non-food item cannot be added as an ingredient.');return;}
     const current = editingRecipe ? await getRecord("recipes", editingRecipe.id) : null;
     if(editingRecipe&&!current){alert("This recipe was removed. Return to Recipes before editing again.");return;}
     const equipmentReview=field('recipe-equipment'),source=field('recipe-instructions').value;
@@ -1474,6 +1478,7 @@ document.addEventListener('invalid', e => {for(let node=e.target.parentElement;n
 let recipeLinkItem = null, recipeLinkReturn = 'items';
 function openItemRecipePicker(itemId, returnScreen) {
     const item = itemFor(itemId); if (!item) return;
+    if(typeof window!=='undefined'&&window.productHints?.blocked(item)){alert('This item is not a food ingredient. Use Required Equipment for cooking tools.');showScreen(returnScreen);return;}
     recipeLinkItem = itemId; recipeLinkReturn = returnScreen;
     field('item-recipe-name').textContent = item.name;
     const choice = field('item-recipe-choice');
@@ -1503,6 +1508,7 @@ function setupItemRecipeWorkflow() {
         event.preventDefault();
         const id=field('item-recipe-choice').value, item=itemFor(recipeLinkItem);
         if (!item || !id) return;
+        if(typeof window!=='undefined'&&window.productHints?.blocked(item)){alert('This item is not a food ingredient.');return;}
         const recipe=appRecipes.find(r=>r.id===id);
         if (id!=='__new__' && !recipe) return;
         if (recipe?.ingredients?.some(g=>ingredientIds(g).includes(item.id))) {alert('This item is already in that recipe. Open the recipe to change its placement.');return;}
@@ -1726,12 +1732,14 @@ function buildImportedRecipe(draft,choices,currentItems,makeId=createId,now=new 
         if(choice.type==='existing'){
             const item=byId.get(choice.id);
             if(!item)throw Error('An inventory item changed. Return to the ingredient review and try again.');
+            if(typeof window!=='undefined'&&window.productHints?.blocked(item))throw Error('This item is not a food ingredient. Keep it unlinked or skip it.');
             return item;
         }
         if(choice.type==='new'){
             const name=choice.name.trim(),key=importNameKey(name);
             if(!name||name.length>200)throw Error('Enter a name (up to 200 characters) for every new item.');
             if(currentItems.some(item=>importNameKey(item.name)===key))throw Error('“'+name+'” already exists. Choose that inventory item instead.');
+            if(typeof window!=='undefined'&&window.productHints?.blocked({name}))throw Error('This item is not a food ingredient. Keep the original wording unlinked or skip it.');
             let item=byName.get(key);
             if(!item){item={id:makeId(),name,category:'Uncategorized',storage:'',notes:'',trackInventory:true,restock:true,storeLocations:{},updatedAt:now};if(typeof allowedQuantitySuggestion==='function'){const unit=allowedQuantitySuggestion(item);if(unit)item.quantityTracking={count:null,kind:'total',unit};}byName.set(key,item);created.push(item);}
             return item;
@@ -1805,6 +1813,7 @@ function setupRecipeImport(){
             refreshMealEditor('import');
             container.replaceChildren();
             const items=sortItems(appItems);
+            const ingredientItems=items.filter(item=>!(typeof window!=='undefined'&&window.productHints?.blocked(item)));
             const listedSupplies=importDraft.rows.flatMap(row=>equipmentFromText(row.original,{explicit:true,items}).filter(g=>g.options.every(o=>o.kind==='consumable'&&equipmentClass(o.name))));
             const equipmentGroups=mergeEquipmentSuggestions(mergeEquipmentSuggestions(equipmentFromText(field('import-equipment').value,{explicit:true,items}),equipmentFromText(importDraft.instructions,{items})),listedSupplies);
             renderEquipmentEditor(field('import-equipment-review'),equipmentGroups);
@@ -1829,8 +1838,8 @@ function setupRecipeImport(){
                 const summary=document.createElement('span');summary.className='muted import-summary';summary.textContent=[line.quantity,line.preparation].filter(Boolean).join(' · ');rowText.append(summary);
                 const select=document.createElement('select');select.id=label.htmlFor;select.className='import-choice';
                 const addInventoryOptions=(target,choiceIndex=0)=>{
-                    const suggested=importChoiceSuggestions(line,items,choiceIndex),suggestedIds=new Set(suggested.map(item=>item.id));
-                    for(const [label,records] of [['Suggested matches — review',suggested],['Other inventory',items.filter(item=>!suggestedIds.has(item.id))]]){
+                    const suggested=importChoiceSuggestions(line,ingredientItems,choiceIndex),suggestedIds=new Set(suggested.map(item=>item.id));
+                    for(const [label,records] of [['Suggested matches — review',suggested],['Other inventory',ingredientItems.filter(item=>!suggestedIds.has(item.id))]]){
                         if(!records.length)continue;
                         const optgroup=document.createElement('optgroup');optgroup.label=label;
                         for(const item of records)optgroup.append(new Option(item.name+' — '+statusLabel(inventoryFor(item.id)?.status||'unknown'),'item:'+item.id));
@@ -1841,7 +1850,7 @@ function setupRecipeImport(){
                 select.add(new Option('+ Create inventory item','new'));
                 select.add(new Option('Skip this line','skip'));
                 addInventoryOptions(select);
-                const match=exactImportMatch(line,items);
+                const match=exactImportMatch(line,ingredientItems);
                 select.value=match?'item:'+match:'unlinked';
                 const newLabel=document.createElement('label');newLabel.textContent='New item name';newLabel.hidden=true;
                 const input=document.createElement('input');input.className='import-new-name';input.maxLength=200;input.value=line.alternatives[0]||line.candidate;input.disabled=true;newLabel.append(input);

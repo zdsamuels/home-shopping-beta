@@ -99,6 +99,7 @@ function applyPlanServings(target){
 function newPlan(id){
  session=load();if(session){if(!confirm('A cooking session already exists. Resume it instead of replacing it?'))return;open();renderSession();return;}
  const recipe=appRecipes.find(r=>r.id===id);if(!recipe)return;
+ if((recipe.ingredients||[]).flatMap(ingredientIds).some(id=>window.productHints?.blocked(itemFor(id)))){alert("This recipe contains a linked non-food or equipment item. Review the ingredient links before cooking.");return;}
  const approved=typeof validInstructionPlan==='function'?validInstructionPlan(recipe):null;
  const reviewedSteps=approved?.steps||[];
  draft={recipeId:recipe.id,name:recipe.name,instructionSteps:reviewedSteps,steps:approved?reviewedSteps.map((s,i)=>(s.section&&(i===0||s.section!==reviewedSteps[i-1].section)?s.section+'\n':'')+s.text):list(recipe.instructions),equipment:list(recipe.equipment),rows:recipePlanRows(recipe),mode:'now',ready:localDate(Date.now()+3600000),buffer:'0',openGroups:new Set(),baseServings:validRecipeServings(recipe.servings),servings:recipeServingTarget(recipe)};

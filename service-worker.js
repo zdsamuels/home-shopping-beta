@@ -6,7 +6,7 @@
 // ========================================
 
 const CACHE_PREFIX = "hs-beta-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const APP_FILES = [
     "./index.html",
     "./styles.css",
@@ -19,6 +19,7 @@ const APP_FILES = [
     "./onboarding.js",
     "./barcode.js",
     "./browse-icons.js",
+    "./product-hints.js",
     "./manifest.json"
 ];
 

@@ -760,7 +760,7 @@ function freshnessRecipeSuggestions(recipes,items,inventory,today=localDate()){
     const usable=id=>{
         const item=byId.get(id),inv=byInventory.get(id);
         // Do not promote a recipe if required ingredients are missing, unverified, or flagged for review.
-        return !!item&&["good","low"].includes(inv?.status)&&!(item.quantityTracking?.kind!=="spare"&&item.quantityTracking?.count===0)&&!freshnessNeedsCheck(freshnessState(item,inv,today));
+        return !!item&&!(typeof window!=="undefined"&&window.productHints?.blocked(item))&&["good","low"].includes(inv?.status)&&!(item.quantityTracking?.kind!=="spare"&&item.quantityTracking?.count===0)&&!freshnessNeedsCheck(freshnessState(item,inv,today));
     };
     const results=[];
     for(const recipe of recipes){
@@ -901,6 +901,7 @@ function renderHome() {
           <button type="button" class="secondary-button" data-action="finish-leftover" data-id="${escapeHTML(leftover.id)}">Finished / Discarded</button></div>`});
     }
     for(const item of appItems){
+        if(typeof window!=="undefined"&&window.productHints?.blocked(item))continue;
         const f=freshnessState(item,inventoryFor(item.id),today);
         if(!["past","today","check","soon"].includes(f.state))continue;
         entries.push({f,name:item.name,html:`<div class="freshness-card ${freshnessNeedsCheck(f)?"danger":"warning"}"><strong>${escapeHTML(item.name)}</strong>
@@ -2588,6 +2589,7 @@ async function renderStorageLocations() {
 let editReturnScreen = "items";
 
 async function editItem(itemId, freshnessOnly=false) {
+    const productNotice=document.getElementById("edit-product-hint-status");if(productNotice)productNotice.textContent="";
     editReturnScreen = freshnessOnly ? activeScreen : activeScreen === "inventory" ? "inventory" : "items";
 
     const item = itemFor(itemId);
@@ -2895,6 +2897,9 @@ async function handleQuickAdd(event) {
     const extras = readItemExtras('add');
     if (!extras) return;
     const existing = await findItemByName(name);
+    const recognition=typeof window!=="undefined"?window.productHints:null;
+    if(existing&&recognition?.isAuto("category"))category="";
+    if(existing&&recognition?.isAuto("storage")&&!newStorage)storage="";
     let newBarcodes=[];
     if(typeof readBarcodeEditor==="function"){
         try{
@@ -2914,7 +2919,7 @@ async function handleQuickAdd(event) {
     const extraPatch = {...fresh.itemPatch,...(typeof mealEditorPatch==="function"?mealEditorPatch("add",{onlyManual:true}):{})};
     const use=document.getElementById("add-usage-type")?.value;
     const spec=document.getElementById("add-equipment-specification")?.value?.trim();
-    if(["ingredient","reusable","consumable"].includes(use))extraPatch.usageType=use;
+    if(["ingredient","reusable","consumable","nonfood","medicine"].includes(use)&&!(existing&&recognition?.isAuto("usage")))extraPatch.usageType=use;
     if(spec)extraPatch.equipmentSpecification=spec;
     if(newBarcodes.length){
         const oldCodes=itemProductBarcodes(existing);
@@ -2924,6 +2929,7 @@ async function handleQuickAdd(event) {
     if(BAG_SIZES.includes(bagSize)&&bagSize!=="auto")extraPatch.shoppingBagSize=bagSize;
     const unitTouched=document.getElementById("add-unit")?.dataset?.userEdited==="true";
     const kindTouched=document.getElementById("add-count-kind")?.dataset?.userEdited==="true";
+    if(existing&&recognition&&!unitTouched)extras.quantityTracking.unit=existing.quantityTracking?.unit||"";
     if(!existing&&!extras.quantityTracking.unit&&!unitTouched)extras.quantityTracking.unit=allowedQuantitySuggestion({name,category});
     const qtyPatch=quickQuantityPatch(extras,existing,unitTouched,kindTouched);
     if(qtyPatch)extraPatch.quantityTracking=qtyPatch;
@@ -3038,6 +3044,7 @@ async function handleQuickAdd(event) {
     }
 
     event.target.reset();
+    if(typeof window!=="undefined")window.productHints?.reset();
     if(typeof populateMealEditor==="function")populateMealEditor("add",{});
     resetQuickQuantityControls();
     populateCategoryPicker("add",true);

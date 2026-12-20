@@ -537,6 +537,8 @@
     <textarea id="edit-barcodes" rows="2" maxlength="1600" placeholder="Enter the complete digits"></textarea>
     <p class="muted">Multiple package barcodes can point to this item. For UPC-E, use Scan barcode and choose UPC-E.</p>
 </details>
+<button type="button" class="secondary-button" id="edit-suggest-details">Suggest missing details</button>
+<p class="muted" id="edit-product-hint-status" role="status"></p>
 <label for="edit-category-picker">Category</label>
         <select id="edit-category-picker"><option value="">Uncategorized</option></select>
         <div id="edit-category-custom" hidden>
@@ -568,7 +570,7 @@
         </div>
 
         <details class="compact-section meal-editor" id="edit-meal-types"><summary>Meal types (optional)</summary><label class="kitchen-check"><input type="checkbox" id="edit-meal-auto" checked> Use automatic suggestions</label><div class="meal-options"><label class="kitchen-check"><input type="checkbox" data-meal-type="Breakfast" value="Breakfast"> Breakfast</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Lunch" value="Lunch"> Lunch</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Dinner" value="Dinner"> Dinner</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Snacks" value="Snacks"> Snacks</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Desserts" value="Desserts"> Desserts</label></div><p class="muted">Select any number of meals, or none. Grocery categories stay unchanged.</p></details><details class="compact-section" id="edit-equipment-options"><summary>Item type &amp; equipment specifications</summary>
-  <label for="edit-usage-type">Recipe use</label><select id="edit-usage-type"><option value="">Not specified (usual item behavior)</option><option value="ingredient">Ingredient</option><option value="consumable">Consumable supply</option><option value="reusable">Reusable equipment</option></select>
+  <label for="edit-usage-type">Recipe use</label><select id="edit-usage-type"><option value="">Not specified (usual item behavior)</option><option value="ingredient">Food / ingredient</option><option value="nonfood">Non-food household item</option><option value="medicine">Medicine / health product</option><option value="consumable">Consumable supply</option><option value="reusable">Reusable equipment</option></select>
   <label for="edit-equipment-specification">Specification (optional)</label><input id="edit-equipment-specification" maxlength="160" placeholder="e.g. 8 × 8 inches, glass">
   <p class="muted">Reusable equipment is never deducted when finishing cooking.</p></details>
   <details class="compact-section" id="edit-shopping-options">
@@ -690,6 +692,7 @@
     <textarea id="add-barcodes" rows="2" maxlength="1600" placeholder="Enter the complete digits"></textarea>
     <p class="muted">Multiple package barcodes can point to this item. For UPC-E, use Scan barcode and choose UPC-E.</p>
 </details>
+<p class="muted" id="product-hint-status" role="status"></p>
 <label for="add-category-picker">Category (optional)</label>
 <select id="add-category-picker"><option value="">Uncategorized</option></select>
 <div id="add-category-custom" hidden>
@@ -722,7 +725,7 @@
                 </div>
 
                 <details class="compact-section meal-editor" id="add-meal-types"><summary>Meal types (optional)</summary><label class="kitchen-check"><input type="checkbox" id="add-meal-auto" checked> Use automatic suggestions</label><div class="meal-options"><label class="kitchen-check"><input type="checkbox" data-meal-type="Breakfast" value="Breakfast"> Breakfast</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Lunch" value="Lunch"> Lunch</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Dinner" value="Dinner"> Dinner</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Snacks" value="Snacks"> Snacks</label><label class="kitchen-check"><input type="checkbox" data-meal-type="Desserts" value="Desserts"> Desserts</label></div><p class="muted">Select any number of meals, or none. Grocery categories stay unchanged.</p></details><details class="compact-section" id="add-equipment-options"><summary>Item type &amp; equipment specifications</summary>
-  <label for="add-usage-type">Recipe use</label><select id="add-usage-type"><option value="">Not specified (usual item behavior)</option><option value="ingredient">Ingredient</option><option value="consumable">Consumable supply</option><option value="reusable">Reusable equipment</option></select>
+  <label for="add-usage-type">Recipe use</label><select id="add-usage-type"><option value="">Not specified (usual item behavior)</option><option value="ingredient">Food / ingredient</option><option value="nonfood">Non-food household item</option><option value="medicine">Medicine / health product</option><option value="consumable">Consumable supply</option><option value="reusable">Reusable equipment</option></select>
   <label for="add-equipment-specification">Specification (optional)</label><input id="add-equipment-specification" maxlength="160" placeholder="e.g. 8 × 8 inches, glass">
   <p class="muted">Reusable equipment is never deducted when finishing cooking.</p></details>
   <details class="compact-section" id="add-shopping-options">
@@ -1194,7 +1197,7 @@
 
                 <h3>About This App</h3>
 
-<p>Home Shopping Beta — Version 0.6.15</p>
+<p>Home Shopping Beta — Version 0.6.16</p>
                 <p>
                     Your information is stored locally on this device.
                 </p>
@@ -1299,6 +1302,7 @@
     </dialog>
     <script src="barcode.js" defer></script>
     <script src="browse-icons.js" defer></script>
+    <script src="product-hints.js" defer></script>
 
 </body>
 

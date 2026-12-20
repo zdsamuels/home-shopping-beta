@@ -153,7 +153,7 @@ window.betaScreenChanged=name=>{
  else showTip(name,$(name+"-screen"));
 };
 window.betaFinishedTip=()=>showTip("finished",$("kitchen-content"));
-function feedbackText(){const message=clean($("beta-feedback").value,4000);return message?"Home Shopping Beta 0.6.15 feedback\n\n"+message:"";}
+function feedbackText(){const message=clean($("beta-feedback").value,4000);return message?"Home Shopping Beta 0.6.16 feedback\n\n"+message:"";}
 async function shareFeedback(share){
  const status=$("beta-feedback-status"),fallback=$("beta-feedback-fallback"),text=feedbackText();fallback.hidden=true;
  if(!text){status.textContent="Write a little feedback first.";return;}
